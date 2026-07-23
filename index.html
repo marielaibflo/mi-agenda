@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+<title>🌿 Mi Agenda de Vida</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Caveat:wght@500;700&family=Quicksand:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root{
+  --forest:#2F4B36;
+  --moss:#5B7F5E;
+  --sage:#8FAE86;
+  --sagelight:#D7E4CB;
+  --cream:#FBF7EA;
+  --paper:#FFFDF6;
+  --gold:#C79A48;
+  --clay:#B5714B;
+  --pink:#C97B84;
+  --text:#2B3A2C;
+  --line:#CFE0C2;
+  --ink:#3A4A3C;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  margin:0;
+  background:var(--cream);
+  color:var(--text);
+  font-family:'Quicksand', sans-serif;
+  min-height:100vh;
+  padding-bottom:30px;
+}
+
+.hero{
+  background:linear-gradient(150deg, var(--forest), var(--moss) 65%, var(--sage));
+  color:var(--paper);
+  padding:34px 20px 26px;
+  text-align:center;
+  position:relative;
+  border-bottom:5px solid var(--gold);
+  overflow:hidden;
+}
+.hero h1{
+  font-family:'Caveat', cursive;
+  font-size:clamp(28px,6vw,54px);
+  margin:0;
+  font-weight:700;
+}
+.hero p{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  opacity:.85;
+  margin:6px 0 0;
+}
+.doodle{position:absolute;font-size:26px;opacity:.35;}
+.d1{top:14px;left:6%;} .d2{bottom:10px;right:8%;} .d3{top:50%;left:2%;font-size:20px;}
+
+.tabbar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  justify-content:center;
+  padding:14px 10px;
+  max-width:1100px;
+  margin:0 auto;
+}
+.tabbtn{
+  font-family:'Kalam',cursive;
+  font-weight:700;
+  font-size:clamp(11px,1.5vw,14px);
+  background:var(--paper);
+  border:2px solid var(--sagelight);
+  color:var(--moss);
+  padding:6px 10px;
+  border-radius:14px 14px 4px 14px;
+  cursor:pointer;
+  transition:.15s;
+  box-shadow:2px 2px 0 var(--sagelight);
+}
+.tabbtn:hover{ transform:translateY(-2px); }
+.tabbtn.active{
+  background:var(--forest);
+  color:var(--paper);
+  border-color:var(--forest);
+  box-shadow:2px 2px 0 var(--gold);
+}
+
+.wrap{ max-width:1100px; margin:0 auto; padding:0 10px 60px; }
+.panel{ display:none; animation:fade .25s ease; }
+.panel.active{ display:block; }
+@keyframes fade{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+
+.notebook{
+  background:
+    repeating-linear-gradient(var(--paper) 0px, var(--paper) 33px, var(--line) 34px);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:20px 12px 20px 32px;
+  position:relative;
+  box-shadow:0 12px 30px rgba(47,75,54,.12);
+}
+.notebook::before{
+  content:"";
+  position:absolute; left:20px; top:0; bottom:0;
+  width:2px; background:var(--clay); opacity:.35;
+}
+.notebook::after{
+  content:"📎";
+  position:absolute; top:-14px; left:14px; font-size:22px; transform:rotate(-12deg);
+}
+.corner-doodle{
+  position:absolute;
+  font-size:18px;
+  opacity:.55;
+  pointer-events:none;
+}
+.cd-tr{ top:8px; right:14px; transform:rotate(10deg); }
+.cd-br{ bottom:8px; right:16px; transform:rotate(-8deg); }
+
+.panel h2{
+  font-family:'Caveat', cursive;
+  font-size:clamp(24px,4vw,32px);
+  color:var(--forest);
+  margin:0 0 4px;
+  display:flex; 
+  align-items:center; 
+  gap:8px;
+  flex-wrap:wrap;
+}
+.panel .tagline{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;
+  color:var(--moss);
+  text-transform:uppercase;
+  letter-spacing:1px;
+  margin-bottom:14px;
+}
+
+/* TABLA RESPONSIVE */
+.table-wrapper{
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  margin:8px -4px 0;
+  padding:0 4px;
+}
+table{ 
+  width:100%; 
+  border-collapse:collapse; 
+  min-width:600px;
+}
+th{
+  font-family:'Kalam',cursive;
+  font-size:clamp(11px,1.2vw,13px);
+  text-align:left;
+  color:var(--forest);
+  border-bottom:2px dashed var(--sage);
+  padding:6px 6px;
+  white-space:nowrap;
+}
+td{
+  padding:6px 6px;
+  vertical-align:middle;
+  font-size:clamp(12px,1.1vw,14px);
+}
+th.col-check, td.col-check{ 
+  width:34px; 
+  text-align:center; 
+  min-width:34px; 
+}
+th.col-del, td.col-del{ 
+  width:30px; 
+  text-align:center; 
+  min-width:30px; 
+}
+th.col-pend, td.col-pend{ 
+  background: rgba(199,154,72,0.12); 
+  min-width:60px;
+  text-align:center;
+}
+tr:hover td.col-pend{ background: rgba(199,154,72,0.18); }
+[contenteditable]{
+  outline:none;
+  border-bottom:1px dashed transparent;
+  min-width:30px;
+  display:inline-block;
+  width:100%;
+}
+[contenteditable]:hover{ border-bottom-color:var(--sage); }
+[contenteditable]:focus{
+  background:#fff;
+  border-bottom-color:var(--clay);
+  border-radius:4px;
+  padding:2px 4px;
+}
+.celltext{ width:100%; display:block; }
+
+/* 🔥 BOTÓN PENDIENTES */
+.btn-pendiente{
+  background:var(--gold);
+  border:none;
+  color:#fff;
+  font-size:clamp(12px,1.2vw,14px);
+  padding:4px 10px;
+  border-radius:8px;
+  cursor:pointer;
+  font-family:'Kalam',cursive;
+  font-weight:700;
+  min-width:40px;
+  transition:0.15s;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+}
+.btn-pendiente:active{ transform:scale(0.92); }
+.btn-pendiente .badge{
+  background:#fff;
+  color:var(--gold);
+  border-radius:50%;
+  padding:0 5px;
+  font-size:9px;
+  font-weight:700;
+}
+
+.chk{
+  width:18px;height:18px;
+  cursor:pointer;
+  accent-color:var(--forest);
+}
+.rowbtn{
+  background:none;border:none;cursor:pointer;
+  color:var(--pink); font-size:15px;
+  opacity:.5;
+}
+.rowbtn:hover{ opacity:1; }
+
+.addrow{
+  font-family:'Kalam',cursive;
+  font-weight:700;
+  margin-top:10px;
+  background:var(--sagelight);
+  border:2px dashed var(--sage);
+  color:var(--forest);
+  border-radius:10px;
+  padding:6px 14px;
+  cursor:pointer;
+  font-size:clamp(12px,1.2vw,14px);
+}
+.addrow:hover{ background:var(--sage); color:#fff; }
+
+.extra-box{
+  margin-top:26px;
+  background:#FFF9E9;
+  border:2px solid var(--gold);
+  border-radius:12px;
+  padding:14px 16px;
+  position:relative;
+}
+.extra-box::before{
+  content:"📌";
+  position:absolute; top:-14px; left:16px; font-size:22px;
+}
+.extra-box h3{
+  font-family:'Caveat',cursive;
+  font-size:clamp(20px,2.5vw,24px);
+  color:var(--clay);
+  margin:4px 0 2px;
+}
+.extra-box .sub2{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;
+  color:var(--moss);
+  margin-bottom:10px;
+  display:block;
+}
+.extra-list{ list-style:none; margin:0; padding:0; }
+.extra-list li{
+  display:flex; align-items:center; gap:8px;
+  padding:5px 2px;
+  border-bottom:1px dashed var(--sagelight);
+  font-family:'Kalam',cursive;
+  font-size:clamp(13px,1.2vw,15px);
+}
+.extra-list li.done span.extxt{
+  text-decoration:line-through wavy var(--clay);
+  opacity:.55;
+}
+.extra-list li .extxt{
+  flex:1; outline:none;
+}
+.extra-add{
+  display:flex; gap:8px; margin-top:10px;
+  flex-wrap:wrap;
+}
+.extra-add input{
+  flex:1;
+  font-family:'Kalam',cursive;
+  font-size:14px;
+  padding:7px 10px;
+  border:2px dashed var(--sagelight);
+  border-radius:8px;
+  background:#fff;
+  min-width:120px;
+}
+.extra-add button{
+  font-family:'Kalam',cursive;
+  font-weight:700;
+  background:var(--gold);
+  border:none;
+  color:#fff;
+  padding:0 14px;
+  border-radius:8px;
+  cursor:pointer;
+}
+.extra-add button:hover{ background:var(--clay); }
+
+.notes-area{
+  margin-top:22px;
+  background:
+    repeating-linear-gradient(#FFFCF2 0px, #FFFCF2 31px, #EBD9AE 32px);
+  border:2px dashed var(--gold);
+  border-radius:12px;
+  padding:16px 18px 4px;
+  position:relative;
+}
+.notes-area::before{
+  content:"✏️";
+  position:absolute; top:-14px; left:16px; font-size:22px;
+}
+.notes-area h3{
+  font-family:'Caveat',cursive;
+  font-size:clamp(20px,2.5vw,24px);
+  color:var(--clay);
+  margin:2px 0 8px;
+}
+.notes-area textarea{
+  width:100%;
+  min-height:180px;
+  border:none;
+  background:transparent;
+  font-family:'Kalam',cursive;
+  font-size:clamp(14px,1.2vw,16px);
+  color:var(--ink);
+  resize:vertical;
+  outline:none;
+  line-height:32px;
+  padding:0;
+}
+
+.badge{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;
+  padding:2px 8px;
+  border-radius:20px;
+  font-weight:700;
+}
+.b-alta{ background:#F3DCC9; color:var(--clay); }
+.b-media{ background:#EFE6B8; color:#8A6D1D; }
+.b-baja{ background:var(--sagelight); color:var(--forest); }
+
+select.badgesel{
+  border:none;background:transparent;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;cursor:pointer;
+  width:100%;
+}
+
+.dashboard-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+  gap:12px;
+  margin-top:14px;
+}
+.stat{
+  background:var(--paper);
+  border:2px solid var(--sagelight);
+  border-radius:14px;
+  padding:14px;
+  text-align:center;
+}
+.stat .num{
+  font-family:'Caveat',cursive;
+  font-size:clamp(30px,4vw,38px);
+  color:var(--forest);
+  font-weight:700;
+}
+.stat .lbl{
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px;
+  letter-spacing:1px;
+  color:var(--moss);
+  text-transform:uppercase;
+}
+
+.savebar{
+  position:fixed;
+  bottom:16px; right:16px;
+  background:var(--forest);
+  color:#fff;
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  padding:8px 14px;
+  border-radius:20px;
+  opacity:0;
+  transition:opacity .4s;
+  box-shadow:0 6px 16px rgba(0,0,0,.2);
+  z-index:50;
+}
+.savebar.show{ opacity:1; }
+
+.toolbar{
+  display:flex; gap:8px; justify-content:center; flex-wrap:wrap;
+  margin-top:6px; margin-bottom:-6px;
+}
+.toolbar button{
+  font-family:'JetBrains Mono',monospace;
+  font-size:clamp(10px,1vw,12px);
+  background:var(--paper);
+  border:1px solid var(--sagelight);
+  color:var(--moss);
+  padding:6px 12px;
+  border-radius:8px;
+  cursor:pointer;
+}
+.toolbar button:hover{ background:var(--sagelight); }
+.toolbar button.primary{
+  background:var(--forest);
+  color:#fff;
+  border-color:var(--forest);
+  font-weight:700;
+}
+.toolbar button.primary:hover{ background:var(--moss); }
+.pdf-status{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;
+  color:var(--moss);
+  text-align:center;
+  margin-top:8px;
+  min-height:16px;
+}
+
+/* 🔥 MODAL PENDIENTES - MEJORADO */
+.modal-overlay{
+  display:none;
+  position:fixed;
+  top:0; left:0; right:0; bottom:0;
+  background:rgba(0,0,0,0.5);
+  z-index:1000;
+  justify-content:center;
+  align-items:center;
+  padding:16px;
+}
+.modal-overlay.show{ display:flex; }
+.modal{
+  background:var(--paper);
+  border-radius:20px;
+  max-width:480px;
+  width:100%;
+  max-height:85vh;
+  padding:20px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.3);
+  overflow-y:auto;
+  animation:modalIn .3s ease;
+}
+@keyframes modalIn{
+  from{transform:scale(0.9); opacity:0;}
+  to{transform:scale(1); opacity:1;}
+}
+.modal-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  margin-bottom:14px;
+  padding-bottom:12px;
+  border-bottom:2px dashed var(--sagelight);
+}
+.modal-header-info{
+  flex:1;
+}
+.modal-header h3{
+  font-family:'Caveat',cursive;
+  font-size:clamp(20px,2.5vw,26px);
+  color:var(--forest);
+  margin:0;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.modal-header h3 .area-icon{
+  font-size:clamp(22px,2.5vw,28px);
+}
+.modal-header h3 .area-name{
+  color:var(--gold);
+}
+.modal-header .modal-subtitulo{
+  font-family:'Quicksand',sans-serif;
+  font-size:clamp(12px,1.2vw,14px);
+  color:var(--moss);
+  margin-top:2px;
+  display:block;
+  font-weight:500;
+}
+.modal-header .modal-subtitulo .item-name{
+  color:var(--clay);
+  font-weight:600;
+}
+.modal-close{
+  background:none;
+  border:none;
+  font-size:28px;
+  cursor:pointer;
+  color:var(--pink);
+  padding:0 6px;
+  transition:transform .2s;
+  flex-shrink:0;
+}
+.modal-close:hover{ transform:rotate(90deg); }
+
+.modal-lista{
+  list-style:none;
+  margin:0;
+  padding:0;
+}
+.modal-lista li{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 4px;
+  border-bottom:1px solid #f0f0f0;
+  transition:background .2s;
+}
+.modal-lista li:hover{
+  background:#f9f7f0;
+  border-radius:8px;
+}
+.modal-lista li.done span{
+  text-decoration:line-through;
+  opacity:0.5;
+}
+.modal-lista li input[type="checkbox"]{
+  width:22px;height:22px;
+  accent-color:var(--forest);
+  flex-shrink:0;
+  cursor:pointer;
+}
+.modal-lista li span{
+  flex:1;
+  font-size:clamp(14px,1.2vw,16px);
+  outline:none;
+  padding:4px 6px;
+  word-break:break-word;
+  font-family:'Quicksand',sans-serif;
+}
+.modal-lista li span:focus{
+  background:#f5f5f5;
+  border-radius:6px;
+}
+.modal-lista li .btn-del-pend{
+  background:none;
+  border:none;
+  color:var(--pink);
+  font-size:18px;
+  cursor:pointer;
+  padding:4px 8px;
+  transition:transform .2s;
+}
+.modal-lista li .btn-del-pend:hover{ transform:scale(1.2); }
+
+.modal-add{
+  display:flex;
+  gap:10px;
+  margin-top:14px;
+  padding-top:14px;
+  border-top:2px dashed var(--sagelight);
+  flex-wrap:wrap;
+}
+.modal-add input{
+  flex:1;
+  padding:10px 14px;
+  border:2px solid var(--sagelight);
+  border-radius:12px;
+  font-size:clamp(14px,1.2vw,16px);
+  font-family:'Quicksand',sans-serif;
+  outline:none;
+  min-width:140px;
+  transition:border-color .3s;
+}
+.modal-add input:focus{ 
+  border-color:var(--gold);
+  box-shadow:0 0 0 3px rgba(199,154,72,0.2);
+}
+.modal-add button{
+  padding:10px 20px;
+  background:var(--gold);
+  color:#fff;
+  border:none;
+  border-radius:12px;
+  font-size:clamp(14px,1.2vw,16px);
+  font-weight:700;
+  cursor:pointer;
+  font-family:'Quicksand',sans-serif;
+  transition:background .2s;
+  white-space:nowrap;
+}
+.modal-add button:hover{ background:var(--clay); }
+
+.modal-vacia{
+  text-align:center;
+  color:#b9a98a;
+  font-style:italic;
+  padding:30px 0;
+  font-size:clamp(14px,1.2vw,16px);
+}
+.modal-vacia span{
+  font-size:32px;
+  display:block;
+  margin-bottom:8px;
+}
+
+.modal-contador{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  color:var(--moss);
+  background:var(--sagelight);
+  padding:2px 12px;
+  border-radius:20px;
+  display:inline-block;
+  margin-bottom:10px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .notebook{
+    padding:16px 8px 16px 24px;
+  }
+  .notebook::before{
+    left:14px;
+  }
+  .notebook::after{
+    font-size:18px;
+    top:-10px;
+    left:10px;
+  }
+  .corner-doodle{
+    font-size:14px;
+  }
+  .tabbtn{
+    font-size:10px;
+    padding:4px 8px;
+  }
+  table{
+    min-width:500px;
+    font-size:11px;
+  }
+  th, td{
+    padding:4px 4px;
+    font-size:11px;
+  }
+  .btn-pendiente{
+    font-size:11px;
+    padding:3px 8px;
+    min-width:34px;
+  }
+  .btn-pendiente .badge{
+    font-size:8px;
+    padding:0 4px;
+  }
+  .chk{
+    width:16px;height:16px;
+  }
+  .modal{
+    max-width:95%;
+    padding:16px;
+    max-height:90vh;
+  }
+  .hero h1{
+    font-size:clamp(24px,5vw,34px);
+  }
+  .hero p{
+    font-size:9px;
+  }
+  .dashboard-grid{
+    grid-template-columns:repeat(auto-fit,minmax(100px,1fr));
+    gap:8px;
+  }
+  .stat .num{
+    font-size:clamp(24px,3.5vw,30px);
+  }
+  .stat{
+    padding:10px;
+  }
+  .modal-header h3{
+    font-size:clamp(18px,2.5vw,22px);
+  }
+  .modal-lista li{
+    padding:8px 2px;
+  }
+  .modal-lista li input[type="checkbox"]{
+    width:18px;height:18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .notebook{
+    padding:14px 6px 14px 20px;
+    border-radius:12px;
+  }
+  .notebook::before{
+    left:12px;
+  }
+  .tabbar{
+    gap:4px;
+    padding:10px 6px;
+  }
+  .tabbtn{
+    font-size:9px;
+    padding:3px 6px;
+    border-radius:10px 10px 2px 10px;
+  }
+  table{
+    min-width:400px;
+    font-size:10px;
+  }
+  th, td{
+    padding:3px 3px;
+    font-size:10px;
+  }
+  .btn-pendiente{
+    font-size:10px;
+    padding:2px 6px;
+    min-width:30px;
+    border-radius:6px;
+  }
+  .btn-pendiente .badge{
+    font-size:7px;
+    padding:0 3px;
+  }
+  .chk{
+    width:14px;height:14px;
+  }
+  .modal{
+    padding:12px;
+    max-height:95vh;
+    border-radius:16px;
+  }
+  .modal-header h3{
+    font-size:16px;
+  }
+  .modal-header .modal-subtitulo{
+    font-size:11px;
+  }
+  .modal-add input{
+    font-size:13px;
+    padding:8px 10px;
+    min-width:100px;
+  }
+  .modal-add button{
+    font-size:13px;
+    padding:8px 14px;
+  }
+  .extra-add input{
+    font-size:12px;
+    padding:5px 8px;
+  }
+  .extra-add button{
+    font-size:12px;
+    padding:0 12px;
+  }
+  .addrow{
+    font-size:11px;
+    padding:4px 10px;
+  }
+  .modal-lista li span{
+    font-size:13px;
+  }
+}
+
+@media print{
+  body{ background:#fff; }
+  .hero{ -webkit-print-color-adjust:exact; print-color-adjust:exact; padding:16px; border-bottom:3px solid var(--gold); }
+  .hero h1{ font-size:30px; }
+  .toolbar, .tabbar, .savebar, .rowbtn, .addrow, .extra-add, .pdf-status, .modal-overlay{ display:none !important; }
+  .panel{ display:block !important; page-break-after:always; }
+  .panel:last-child{ page-break-after:auto; }
+  .notebook{ box-shadow:none; border:1px solid #ccc; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .notes-area textarea{ min-height:140px; }
+  .wrap{ padding:0 8px; }
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <span class="doodle d1">🌱</span><span class="doodle d2">🍃</span><span class="doodle d3">✨</span>
+  <h1>🌿 Mi Agenda de Vida 🌿</h1>
+  <p>Editable · Se guarda sola · Escribe directo sobre las tablas</p>
+</div>
+
+<div class="toolbar">
+  <button class="primary" id="pdfBtn" onclick="generatePDF()">📄 Generar y descargar PDF</button>
+</div>
+<div class="pdf-status" id="pdfStatus"></div>
+
+<div class="tabbar" id="tabbar"></div>
+<div class="wrap" id="panels"></div>
+<div class="savebar" id="savebar">💾 Guardado</div>
+
+<!-- 🔥 MODAL PENDIENTES - MEJORADO -->
+<div class="modal-overlay" id="modalPendientes">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-header-info">
+        <h3>
+          <span class="area-icon" id="modalIcon">📝</span>
+          <span>Pendientes de <span class="area-name" id="modalAreaName">Estado Económico</span></span>
+        </h3>
+        <span class="modal-subtitulo">
+          📌 <span class="item-name" id="modalItemName">Concepto</span>
+        </span>
+      </div>
+      <button class="modal-close" onclick="cerrarModal()">✕</button>
+    </div>
+    <div class="modal-contador" id="modalContador">0 pendientes activos</div>
+    <ul class="modal-lista" id="modalLista"></ul>
+    <div class="modal-add">
+      <input type="text" id="modalInput" placeholder="Nuevo pendiente..." onkeydown="if(event.key==='Enter')agregarPendienteModal()">
+      <button onclick="agregarPendienteModal()">➕ Agregar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================
+// DATOS
+// ============================================
+const DOODLES_TR = ["🌸","🍀","⭐","🎀","🌼","🌙","🧵","🍂"];
+const DOODLES_BR = ["🌿","🐾","💌","🌷","🖇️","🌾","🕊️","🍄"];
+
+const AREAS = [
+  {id:"dashboard", icon:"🗓️", title:"Panel General", tagline:"Resumen de tu semana", type:"dashboard"},
+  {id:"economia", icon:"💰", title:"Estado Económico", tagline:"Ingresos · Ahorro · Deudas · Presupuesto",
+    cols:["Concepto","Detalle","Monto / Meta","Frecuencia","Prioridad"],
+    rows:[
+      ["💵 Ingreso patrocinio EE.UU.","Apoyo semanal de patrocinador","$100","Semanal","alta"],
+      ["🏦 Presupuesto mensual","Distribución de gastos","","Mensual","alta"],
+      ["💳 Deudas","Registro y plan de pago","","Mensual","alta"],
+      ["🐷 Ahorro","Meta de ahorro personal","","Semanal","media"],
+      ["📈 Proyectos financieros","Inversión / futuro","","Trimestral","baja"]
+    ]},
+  {id:"espiritual", icon:"🙏", title:"Estado Espiritual", tagline:"IJSUD · Servicio · Templo · Escrituras",
+    cols:["Actividad","Descripción","Frecuencia","Día","Prioridad"],
+    rows:[
+      ["⛪ Llamamiento","Cumplir responsabilidad asignada","Semanal","Domingo","alta"],
+      ["🤝 Servicio voluntario","Actividades de servicio","Según calendario","","media"],
+      ["🌳 Historia familiar","Indexación / genealogía","Semanal","","media"],
+      ["🏛️ Templo","Asistencia","Mensual","","alta"],
+      ["📖 Estudio personal","Escrituras (Reina Valera 1960)","Diario","Todos","alta"]
+    ]},
+  {id:"academico", icon:"📚", title:"Estado Académico", tagline:"Materias · Fondo Perpetuo · Certificaciones",
+    cols:["Materia / Ítem","Tipo","Fecha clave","Requisito FPE","Prioridad"],
+    rows:[
+      ["🖥️ Programación III","Materia","","","alta"],
+      ["🗄️ Base de Datos II","Materia","","","alta"],
+      ["🌐 Programación Web","Materia","","","alta"],
+      ["🤖 IoT y Robótica","Materia","","","media"],
+      ["🎓 Fondo Perpetuo Educ.","Beca","Revisar plazo","Horas y reportes","alta"]
+    ]},
+  {id:"fisico", icon:"💪", title:"Estado Físico", tagline:"Entrenamiento · Alimentación · Descanso",
+    cols:["Día","Actividad","Tipo","Duración","Notas"],
+    rows:[
+      ["Lunes","🥊 Fight Do","Cardio","1 h",""],
+      ["Martes","🏋️ Pesas","Fuerza","1 h",""],
+      ["Miércoles","🥋 UBound","Funcional","1 h",""],
+      ["Jueves","🔥 Body Combat","Cardio","1 h",""],
+      ["Viernes","🏋️ Pesas","Fuerza","1 h",""],
+      ["Sábado","🚶 Activo libre","Recuperación","Variable",""],
+      ["Domingo","😴 Descanso","Total","-",""]
+    ]},
+  {id:"trabajo", icon:"💼", title:"Trabajo e Ingresos", tagline:"CV · LinkedIn · Empleo",
+    cols:["Ítem","Estado","Última actualización","Próxima acción","Prioridad"],
+    rows:[
+      ["📄 CV / Hoja de vida","Por revisar","","Actualizar","alta"],
+      ["📎 Certificados","Por organizar","","Digitalizar","media"],
+      ["💼 LinkedIn","Por actualizar","","Optimizar perfil","media"],
+      ["🔍 Búsqueda laboral","Activa","","Postular","alta"],
+      ["🎤 Entrevistas","Preparación","","Practicar","media"]
+    ]},
+  {id:"hogar", icon:"🏡", title:"Hogar", tagline:"Higiene · Orden · Limpieza",
+    cols:["Tarea","Frecuencia","Día sugerido","Categoría"],
+    rows:[
+      ["🧴 Higiene diaria","Diario","Todos",""],
+      ["🧺 Lavado de ropa","Semanal","Sábado",""],
+      ["🧹 Limpieza general","Semanal","Sábado",""],
+      ["🛏️ Organización","Diario","Todos",""],
+      ["🔧 Mantenimiento","Mensual","",""]
+    ]},
+  {id:"cody", icon:"🐾", title:"Cody", tagline:"Alimentación · Salud · Cuidado",
+    cols:["Cuidado","Detalle","Frecuencia","Próxima fecha","Prioridad"],
+    rows:[
+      ["🍖 Menú semanal","Alimentación balanceada","Semanal","","alta"],
+      ["🐶 Paseos","Ejercicio diario","Diario","","alta"],
+      ["💉 Vacunas","Esquema","Anual","","alta"],
+      ["🪱 Desparasitación","Interna/externa","Trimestral","","media"],
+      ["🦷 Higiene dental","Cepillado","Semanal","","media"],
+      ["🛁 Baño","Aseo completo","Mensual","","media"],
+      ["✂️ Corte de pelo","Peluquería","Según crecimiento","","baja"]
+    ]},
+  {id:"social", icon:"🎉", title:"Vida Social", tagline:"Amigas · Salidas · Recreación",
+    cols:["Actividad","Con quién","Frecuencia meta","Notas"],
+    rows:[
+      ["🍽️ Comidas / salidas","Amigas","1-2 al mes",""],
+      ["🎊 Fiestas / eventos","Amigas","Según ocasión",""],
+      ["⚽ Ver partidos","Amigas","Ocasional",""],
+      ["🎡 Recreación","Amigas","1-2 al mes",""]
+    ]},
+  {id:"compras", icon:"🛍️", title:"Compras y Proyectos", tagline:"Mercado · Ropa · Muebles · Deseos",
+    cols:["Categoría","Ítem","Fuente de fondos","Estado","Prioridad"],
+    rows:[
+      ["🛒 Mercado","Compra mensual","Presupuesto fijo","Recurrente","alta"],
+      ["👗 Ropa de marca","Lista de deseos","Ahorro","Pendiente","baja"],
+      ["🛋️ Muebles/hogar","Artículos necesarios","Ahorro/proyecto","Pendiente","media"],
+      ["♻️ Venta de objetos","Cosas sin uso","Ingreso extra","Por organizar","media"],
+      ["🔄 Reemplazo/mejora","Pertenencias a renovar","Ahorro","Evaluar","baja"]
+    ]}
+];
+
+// 🔥 Agregar columna "📝 Pendientes" con array vacío
+AREAS.forEach(a=>{
+  if(a.type==="dashboard") return;
+  a.cols.push("📝 Pendientes");
+  a.rows.forEach(r=>r.push([]));
+});
+
+const STORAGE_KEY = "agenda_vida_data_v6";
+
+function loadData(){
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if(saved){
+    try{
+      const parsed = JSON.parse(saved);
+      AREAS.forEach(a=>{
+        if(a.type==="dashboard") return;
+        if(!parsed[a.id]) {
+          parsed[a.id] = { rows: a.rows.map(r=>[...r]), checks:a.rows.map(()=>false), notes:"", extra:[] };
+        }
+        if(!parsed[a.id].extra) parsed[a.id].extra = [];
+        if(!parsed[a.id].notes) parsed[a.id].notes = "";
+        parsed[a.id].rows.forEach((r) => {
+          while(r.length < a.cols.length) r.push([]);
+          if(!Array.isArray(r[r.length-1])) {
+            r[r.length-1] = [];
+          }
+        });
+      });
+      return parsed;
+    }catch(e){}
+  }
+  const initial = {};
+  AREAS.forEach(a=>{
+    if(a.type==="dashboard") return;
+    initial[a.id] = { 
+      rows: a.rows.map(r=>[...r]), 
+      checks: a.rows.map(()=>false), 
+      notes: "", 
+      extra: [] 
+    };
+  });
+  return initial;
+}
+
+let DATA = loadData();
+let modalContexto = null;
+
+function saveData(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(DATA));
+  const bar = document.getElementById("savebar");
+  bar.classList.add("show");
+  clearTimeout(window._st);
+  window._st = setTimeout(()=>bar.classList.remove("show"), 1200);
+}
+
+const tabbar = document.getElementById("tabbar");
+const panels = document.getElementById("panels");
+
+AREAS.forEach((a,i)=>{
+  const btn = document.createElement("button");
+  btn.className = "tabbtn" + (i===0?" active":"");
+  btn.textContent = a.icon + " " + a.title;
+  btn.onclick = ()=>switchTab(a.id);
+  btn.dataset.tab = a.id;
+  tabbar.appendChild(btn);
+});
+
+function switchTab(id){
+  document.querySelectorAll(".tabbtn").forEach(b=>b.classList.toggle("active", b.dataset.tab===id));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active", p.id==="panel-"+id));
+}
+
+function priorityBadge(val, onchange){
+  const sel = document.createElement("select");
+  sel.className = "badgesel b-"+(val||"media");
+  ["alta","media","baja"].forEach(v=>{
+    const opt = document.createElement("option");
+    opt.value=v; opt.textContent = v==="alta"?"🔴 Alta":v==="media"?"🟡 Media":"🟢 Baja";
+    if(v===val) opt.selected=true;
+    sel.appendChild(opt);
+  });
+  sel.onchange = ()=>{
+    sel.className = "badgesel b-"+sel.value;
+    onchange(sel.value);
+    saveData();
+  };
+  return sel;
+}
+
+// ============================================
+// 🔥 MODAL PENDIENTES - FUNCIONES MEJORADAS
+// ============================================
+function abrirModal(areaId, rowIndex) {
+  console.log("✅ Abriendo modal para:", areaId, "fila:", rowIndex);
+  
+  if(!DATA[areaId]) {
+    console.error("❌ Área no encontrada:", areaId);
+    return;
+  }
+  
+  modalContexto = { areaId, rowIndex };
+  const area = AREAS.find(a=>a.id===areaId);
+  if(!area) {
+    console.error("❌ Área no definida en AREAS:", areaId);
+    return;
+  }
+  
+  const state = DATA[areaId];
+  const row = state.rows[rowIndex];
+  if(!row) {
+    console.error("❌ Fila no encontrada:", rowIndex);
+    return;
+  }
+  
+  // Asegurar que la última columna es un array de pendientes
+  let pendientes = row[row.length - 1];
+  if(!Array.isArray(pendientes)) {
+    pendientes = [];
+    row[row.length - 1] = pendientes;
+  }
+  
+  // Actualizar el modal con la información correcta
+  const modalIcon = document.getElementById("modalIcon");
+  const modalAreaName = document.getElementById("modalAreaName");
+  const modalItemName = document.getElementById("modalItemName");
+  const modalContador = document.getElementById("modalContador");
+  
+  if(modalIcon) modalIcon.textContent = area.icon;
+  if(modalAreaName) modalAreaName.textContent = area.title;
+  if(modalItemName) modalItemName.textContent = row[0] || "Sin título";
+  
+  // Actualizar contador
+  const activos = pendientes.filter(p=>!p.done).length;
+  if(modalContador) {
+    modalContador.textContent = `${activos} pendiente${activos !== 1 ? 's' : ''} activo${activos !== 1 ? 's' : ''}`;
+  }
+  
+  const modalInput = document.getElementById("modalInput");
+  if(modalInput) modalInput.value = "";
+  
+  renderModalLista(pendientes);
+  
+  const modal = document.getElementById("modalPendientes");
+  if(modal) modal.classList.add("show");
+}
+
+function cerrarModal() {
+  const modal = document.getElementById("modalPendientes");
+  if(modal) modal.classList.remove("show");
+  modalContexto = null;
+  actualizarContadores();
+}
+
+function renderModalLista(pendientes){
+  const lista = document.getElementById("modalLista");
+  const contador = document.getElementById("modalContador");
+  
+  if(!lista) return;
+  
+  // Actualizar contador
+  if(contador && pendientes) {
+    const activos = pendientes.filter(p=>!p.done).length;
+    contador.textContent = `${activos} pendiente${activos !== 1 ? 's' : ''} activo${activos !== 1 ? 's' : ''}`;
+  }
+  
+  if(!pendientes || pendientes.length === 0){
+    lista.innerHTML = `<li class="modal-vacia"><span>✨</span>No hay pendientes aún</li>`;
+    return;
+  }
+  
+  lista.innerHTML = "";
+  pendientes.forEach((item, idx)=>{
+    const li = document.createElement("li");
+    if(item.done) li.classList.add("done");
+    
+    const chk = document.createElement("input");
+    chk.type = "checkbox";
+    chk.checked = !!item.done;
+    chk.onchange = function(){
+      item.done = this.checked;
+      li.classList.toggle("done", this.checked);
+      guardarPendientes();
+      // Actualizar contador
+      if(contador) {
+        const activos = pendientes.filter(p=>!p.done).length;
+        contador.textContent = `${activos} pendiente${activos !== 1 ? 's' : ''} activo${activos !== 1 ? 's' : ''}`;
+      }
+    };
+    
+    const span = document.createElement("span");
+    span.contentEditable = "true";
+    span.textContent = item.text || "";
+    span.oninput = function(){ item.text = this.textContent; };
+    span.onblur = guardarPendientes;
+    
+    const del = document.createElement("button");
+    del.className = "btn-del-pend";
+    del.textContent = "🗑️";
+    del.onclick = function(){
+      pendientes.splice(idx, 1);
+      renderModalLista(pendientes);
+      guardarPendientes();
+    };
+    
+    li.appendChild(chk);
+    li.appendChild(span);
+    li.appendChild(del);
+    lista.appendChild(li);
+  });
+}
+
+function agregarPendienteModal() {
+  const input = document.getElementById("modalInput");
+  if(!input || !modalContexto) return;
+  
+  const val = input.value.trim();
+  if(!val) return;
+  
+  const state = DATA[modalContexto.areaId];
+  if(!state) return;
+  
+  const row = state.rows[modalContexto.rowIndex];
+  if(!row) return;
+  
+  let pendientes = row[row.length - 1];
+  if(!Array.isArray(pendientes)) {
+    pendientes = [];
+    row[row.length - 1] = pendientes;
+  }
+  
+  pendientes.push({ text: val, done: false });
+  input.value = "";
+  renderModalLista(pendientes);
+  guardarPendientes();
+}
+
+function guardarPendientes(){
+  saveData();
+  actualizarContadores();
+}
+
+function actualizarContadores(){
+  document.querySelectorAll('.btn-pendiente').forEach(btn => {
+    const areaId = btn.dataset.areaId;
+    const rowIdx = parseInt(btn.dataset.rowIndex);
+    const state = DATA[areaId];
+    if(state && state.rows && state.rows[rowIdx]){
+      const pend = Array.isArray(state.rows[rowIdx][state.rows[rowIdx].length-1]) ? 
+        state.rows[rowIdx][state.rows[rowIdx].length-1] : [];
+      const activos = pend.filter(p=>!p.done).length;
+      btn.innerHTML = `📝${activos > 0 ? ` <span class="badge">${activos}</span>` : ''}`;
+    }
+  });
+}
+
+// Exponer funciones globalmente
+window.abrirModal = abrirModal;
+window.cerrarModal = cerrarModal;
+window.agregarPendienteModal = agregarPendienteModal;
+
+document.addEventListener('keydown', (e)=>{
+  if(e.key==='Escape') cerrarModal();
+});
+
+document.getElementById("modalPendientes").addEventListener('click', function(e){
+  if(e.target === this) cerrarModal();
+});
+
+// ============================================
+// RENDER DE TABLAS
+// ============================================
+function renderTablePanel(area, idx){
+  const div = document.createElement("div");
+  div.className = "panel";
+  div.id = "panel-"+area.id;
+
+  const nb = document.createElement("div");
+  nb.className = "notebook";
+
+  const cdTR = document.createElement("span");
+  cdTR.className = "corner-doodle cd-tr";
+  cdTR.textContent = DOODLES_TR[idx % DOODLES_TR.length];
+  const cdBR = document.createElement("span");
+  cdBR.className = "corner-doodle cd-br";
+  cdBR.textContent = DOODLES_BR[idx % DOODLES_BR.length];
+  nb.appendChild(cdTR); nb.appendChild(cdBR);
+
+  const h2 = document.createElement("h2");
+  h2.textContent = area.icon + " " + area.title;
+  const tag = document.createElement("div");
+  tag.className = "tagline";
+  tag.textContent = area.tagline;
+  nb.appendChild(h2); nb.appendChild(tag);
+
+  // Wrapper para scroll horizontal
+  const wrapper = document.createElement("div");
+  wrapper.className = "table-wrapper";
+
+  const table = document.createElement("table");
+  const thead = document.createElement("thead");
+  const trh = document.createElement("tr");
+  area.cols.forEach(c=>{
+    const th = document.createElement("th");
+    th.textContent = c;
+    if(/pendient/i.test(c)) th.classList.add("col-pend");
+    trh.appendChild(th);
+  });
+  const thChk = document.createElement("th"); 
+  thChk.textContent="✓"; 
+  thChk.classList.add("col-check"); 
+  trh.appendChild(thChk);
+  const thDel = document.createElement("th"); 
+  thDel.classList.add("col-del"); 
+  trh.appendChild(thDel);
+  thead.appendChild(trh);
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+  const state = DATA[area.id];
+
+  function renderRows(){
+    tbody.innerHTML = "";
+    state.rows.forEach((row, ri)=>{
+      const tr = document.createElement("tr");
+      if(state.checks && state.checks[ri]) tr.classList.add("done");
+      
+      row.forEach((cell, ci)=>{
+        const td = document.createElement("td");
+        const colName = area.cols[ci];
+        const isPriority = /priorid/i.test(colName);
+        const isPend = /pendient/i.test(colName);
+        
+        if(isPend) td.classList.add("col-pend");
+        
+        if(isPriority){
+          const badge = priorityBadge(cell, (v)=>{ state.rows[ri][ci] = v; });
+          td.appendChild(badge);
+        } else if(isPend){
+          const btn = document.createElement("button");
+          btn.className = "btn-pendiente";
+          const pend = Array.isArray(cell) ? cell : [];
+          const pendientesActivos = pend.filter(p=>!p.done).length;
+          btn.innerHTML = `📝${pendientesActivos > 0 ? ` <span class="badge">${pendientesActivos}</span>` : ''}`;
+          btn.dataset.areaId = area.id;
+          btn.dataset.rowIndex = ri;
+          btn.onclick = function(e) {
+            e.stopPropagation();
+            const aId = this.dataset.areaId;
+            const rIdx = parseInt(this.dataset.rowIndex);
+            abrirModal(aId, rIdx);
+          };
+          td.appendChild(btn);
+        } else {
+          const span = document.createElement("span");
+          span.className = "celltext";
+          span.contentEditable = "true";
+          span.textContent = cell || "";
+          span.oninput = ()=>{ state.rows[ri][ci] = span.textContent; };
+          span.onblur = saveData;
+          td.appendChild(span);
+        }
+        tr.appendChild(td);
+      });
+      
+      const tdChk = document.createElement("td");
+      tdChk.classList.add("col-check");
+      const chk = document.createElement("input");
+      chk.type="checkbox"; chk.className="chk";
+      chk.checked = !!(state.checks && state.checks[ri]);
+      chk.onchange = ()=>{
+        if(!state.checks) state.checks = [];
+        state.checks[ri]=chk.checked;
+        tr.classList.toggle("done", chk.checked);
+        saveData();
+        updateDashboard();
+      };
+      tdChk.appendChild(chk);
+      tr.appendChild(tdChk);
+
+      const tdDel = document.createElement("td");
+      tdDel.classList.add("col-del");
+      const del = document.createElement("button");
+      del.className="rowbtn"; del.textContent="🗑️";
+      del.title="Borrar fila";
+      del.onclick = ()=>{
+        state.rows.splice(ri,1);
+        if(state.checks) state.checks.splice(ri,1);
+        renderRows();
+        saveData();
+        updateDashboard();
+      };
+      tdDel.appendChild(del);
+      tr.appendChild(tdDel);
+
+      tbody.appendChild(tr);
+    });
+  }
+  renderRows();
+  table.appendChild(tbody);
+  wrapper.appendChild(table);
+  nb.appendChild(wrapper);
+
+  const addBtn = document.createElement("button");
+  addBtn.className = "addrow";
+  addBtn.textContent = "➕ Agregar fila";
+  addBtn.onclick = ()=>{
+    state.rows.push(area.cols.map(()=>""));
+    if(!state.checks) state.checks = [];
+    state.checks.push(false);
+    renderRows();
+    saveData();
+    updateDashboard();
+  };
+  nb.appendChild(addBtn);
+
+  const extraBox = document.createElement("div");
+  extraBox.className = "extra-box";
+  const exh = document.createElement("h3");
+  exh.textContent = "Otras tareas sueltas";
+  extraBox.appendChild(exh);
+  const exsub = document.createElement("span");
+  exsub.className = "sub2";
+  exsub.textContent = "cosas que no van dentro de la tabla de arriba";
+  extraBox.appendChild(exsub);
+
+  const exList = document.createElement("ul");
+  exList.className = "extra-list";
+  extraBox.appendChild(exList);
+
+  function renderExtra(){
+    exList.innerHTML = "";
+    if(!state.extra) state.extra = [];
+    state.extra.forEach((item, ei)=>{
+      const li = document.createElement("li");
+      if(item.done) li.classList.add("done");
+      const chk = document.createElement("input");
+      chk.type="checkbox"; chk.className="chk";
+      chk.checked = !!item.done;
+      chk.onchange = ()=>{
+        item.done = chk.checked;
+        li.classList.toggle("done", chk.checked);
+        saveData();
+      };
+      const span = document.createElement("span");
+      span.className = "extxt";
+      span.contentEditable = "true";
+      span.textContent = item.text || "";
+      span.oninput = ()=>{ item.text = span.textContent; };
+      span.onblur = saveData;
+      const del = document.createElement("button");
+      del.className = "rowbtn"; del.textContent = "🗑️";
+      del.onclick = ()=>{
+        state.extra.splice(ei,1);
+        renderExtra();
+        saveData();
+      };
+      li.appendChild(chk); li.appendChild(span); li.appendChild(del);
+      exList.appendChild(li);
+    });
+  }
+  renderExtra();
+
+  const addRow = document.createElement("div");
+  addRow.className = "extra-add";
+  const input = document.createElement("input");
+  input.type = "text";
+  input.placeholder = "Escribe una tarea extra...";
+  const addBtn2 = document.createElement("button");
+  addBtn2.textContent = "➕ Agregar";
+  function addExtra(){
+    const val = input.value.trim();
+    if(!val) return;
+    if(!state.extra) state.extra = [];
+    state.extra.push({text:val, done:false});
+    input.value = "";
+    renderExtra();
+    saveData();
+  }
+  addBtn2.onclick = addExtra;
+  input.addEventListener("keydown", (e)=>{ if(e.key==="Enter") addExtra(); });
+  addRow.appendChild(input); addRow.appendChild(addBtn2);
+  extraBox.appendChild(addRow);
+
+  nb.appendChild(extraBox);
+
+  const notesDiv = document.createElement("div");
+  notesDiv.className = "notes-area";
+  const nh = document.createElement("h3");
+  nh.textContent = "Apuntes libres";
+  const ta = document.createElement("textarea");
+  ta.placeholder = "Escribe aquí ideas, recordatorios, lo que necesites de esta área...";
+  ta.value = state.notes || "";
+  ta.oninput = ()=>{ state.notes = ta.value; };
+  ta.onblur = saveData;
+  notesDiv.appendChild(nh); notesDiv.appendChild(ta);
+  nb.appendChild(notesDiv);
+
+  div.appendChild(nb);
+  return div;
+}
+
+function renderDashboard(area){
+  const div = document.createElement("div");
+  div.className = "panel active";
+  div.id = "panel-"+area.id;
+
+  const nb = document.createElement("div");
+  nb.className = "notebook";
+  const cdTR = document.createElement("span");
+  cdTR.className = "corner-doodle cd-tr"; cdTR.textContent = "🌻";
+  const cdBR = document.createElement("span");
+  cdBR.className = "corner-doodle cd-br"; cdBR.textContent = "🦋";
+  nb.appendChild(cdTR); nb.appendChild(cdBR);
+
+  const h2 = document.createElement("h2");
+  h2.textContent = area.icon + " " + area.title;
+  const tag = document.createElement("div");
+  tag.className = "tagline";
+  tag.textContent = area.tagline;
+  nb.appendChild(h2); nb.appendChild(tag);
+
+  const grid = document.createElement("div");
+  grid.className = "dashboard-grid";
+  nb.appendChild(grid);
+
+  const note = document.createElement("div");
+  note.className = "extra-box";
+  note.innerHTML = "<h3>🌟 Recuerda</h3><p style='font-family:Kalam,cursive;font-size:clamp(13px,1.2vw,15px);margin:6px 0 0;'>Marca ✓ las tareas cumplidas en cada pestaña — se tachan solitas. Usa el botón <strong>📝</strong> para ver y gestionar tus pendientes.</p>";
+  nb.appendChild(note);
+
+  div.appendChild(nb);
+  return div;
+}
+
+function updateDashboard(){
+  const grid = document.querySelector("#panel-dashboard .dashboard-grid");
+  if(!grid) return;
+  grid.innerHTML = "";
+  AREAS.filter(a=>a.type!=="dashboard").forEach(a=>{
+    const state = DATA[a.id];
+    const total = state.rows ? state.rows.length : 0;
+    const done = state.checks ? state.checks.filter(Boolean).length : 0;
+    const stat = document.createElement("div");
+    stat.className = "stat";
+    stat.innerHTML = `<div class="num">${done}/${total}</div><div class="lbl">${a.icon} ${a.title}</div>`;
+    grid.appendChild(stat);
+  });
+}
+
+AREAS.forEach((a,idx)=>{
+  const panel = a.type==="dashboard" ? renderDashboard(a) : renderTablePanel(a, idx);
+  panels.appendChild(panel);
+});
+updateDashboard();
+
+// ============================================
+// GENERAR PDF
+// ============================================
+async function generatePDF(){
+  const statusEl = document.getElementById("pdfStatus");
+  const pdfBtn = document.getElementById("pdfBtn");
+  if(typeof html2pdf === "undefined"){
+    statusEl.textContent = "⚠️ No se pudo cargar el generador de PDF. Revisa tu conexión a internet e intenta de nuevo.";
+    return;
+  }
+  pdfBtn.disabled = true;
+  statusEl.textContent = "⏳ Generando tu PDF, esto puede tardar unos segundos...";
+
+  const activeBtn = document.querySelector(".tabbtn.active");
+  const activeId = activeBtn ? activeBtn.dataset.tab : AREAS[0].id;
+
+  document.querySelectorAll(".toolbar, .savebar").forEach(e=> e.dataset._prevDisplay = e.style.display);
+  document.querySelector(".toolbar").style.display = "none";
+  document.getElementById("savebar").style.display = "none";
+  document.getElementById("pdfStatus").style.display = "none";
+
+  const panelEls = Array.from(document.querySelectorAll(".panel"));
+  panelEls.forEach((p,i)=>{
+    p.classList.add("active");
+    p.style.pageBreakAfter = (i < panelEls.length-1) ? "always" : "auto";
+  });
+  const hiddenEls = Array.from(document.querySelectorAll(".rowbtn, .addrow, .extra-add"));
+  hiddenEls.forEach(e=> e.style.visibility = "hidden");
+
+  const element = document.getElementById("panels");
+
+  const opt = {
+    margin: 8,
+    filename: "mi_agenda_de_vida.pdf",
+    image: { type: "jpeg", quality: 0.95 },
+    html2canvas: { scale: 1.6, useCORS: true, backgroundColor: "#ffffff" },
+    jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+    pagebreak: { mode: ["css", "legacy"] }
+  };
+
+  try{
+    await html2pdf().set(opt).from(element).save();
+    statusEl.textContent = "✅ ¡Listo! Revisa tu carpeta de descargas.";
+  }catch(err){
+    statusEl.textContent = "⚠️ Ocurrió un error generando el PDF. Prueba el botón 'Imprimir (alternativa)'.";
+  }
+
+  panelEls.forEach(p=>{ p.style.pageBreakAfter = ""; });
+  hiddenEls.forEach(e=> e.style.visibility = "");
+  document.querySelector(".toolbar").style.display = "";
+  document.getElementById("savebar").style.display = "";
+  document.getElementById("pdfStatus").style.display = "";
+  switchTab(activeId);
+  pdfBtn.disabled = false;
+
+  setTimeout(()=>{ statusEl.textContent = ""; }, 5000);
+}
+</script>
+</body>
+</html>
